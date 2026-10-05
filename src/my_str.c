@@ -1,5 +1,6 @@
 #include <unistd.h>
 #include "my.h"
+#include <stdlib.h>
 
 size_t  my_strlen(const char *str)
 {
@@ -26,3 +27,20 @@ int     my_strcmp(const char *s1, const char *s2)
     return ((unsigned char)s1[i] - (unsigned char)s2[i]);
 }
 
+char    *my_strdup(const char *src)
+{
+    char    *copy;
+    size_t  i;
+
+    copy = malloc(my_strlen(src) + 1);
+    if (copy == NULL)
+        return (NULL);
+    i = 0;
+    while (src[i] != '\0')
+    {
+        copy[i] = src[i];
+        i++;
+    }
+    copy[i] = '\0';
+    return (copy);
+}

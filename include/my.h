@@ -6,5 +6,6 @@
 size_t  my_strlen(const char *str);
 void    my_putstr(int fd, const char *str);
 int     my_strcmp(const char *s1, const char *s2);
+char    *my_strdup(const char *src);
 
 #endif
