@@ -7,7 +7,8 @@
 
 NAME    =	my_ls
 
-SRC	=	src/main.c
+SRC     =       src/main.c \
+                src/my_str.c
 
 OBJ =  $(SRC:.c=.o)
 
