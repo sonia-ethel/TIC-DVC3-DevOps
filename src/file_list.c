@@ -35,3 +35,27 @@ void    file_insert_sorted(t_file **list, t_file *new)
     new->next = current->next;
     current->next = new;
 }
+
+void    file_print_list(t_file *list)
+{
+    while (list != NULL)
+    {
+        my_putstr(1, list->name);
+        my_putstr(1, "\n");
+        list = list->next;
+    }
+}
+
+void    file_free_list(t_file *list)
+{
+    t_file  *next;
+
+    while (list != NULL)
+    {
+        next = list->next;
+        free(list->name);
+        free(list);
+        list = next;
+    }
+}
+
