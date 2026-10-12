@@ -9,6 +9,19 @@ typedef struct s_file
     struct s_file   *next;
 }                   t_file;
 
+
+typedef struct s_options
+{
+    int l;
+    int R;
+    int r;
+    int d;
+    int t;
+    int a;
+    int A;
+    int L;
+}       t_options;
+
 size_t  my_strlen(const char *str);
 void    my_putstr(int fd, const char *str);
 int     my_strcmp(const char *s1, const char *s2);
@@ -17,5 +30,6 @@ t_file  *file_new(const char *name);
 void    file_insert_sorted(t_file **list, t_file *new);
 void    file_print_list(t_file *list);
 void    file_free_list(t_file *list);
+int     parse_options(int argc, char **argv, t_options *opts);
 
 #endif

@@ -9,6 +9,7 @@ NAME    =	my_ls
 
 SRC     =       src/main.c \
                 src/my_str.c \
+				src/options.c \
                 src/file_list.c
 
 OBJ =  $(SRC:.c=.o)

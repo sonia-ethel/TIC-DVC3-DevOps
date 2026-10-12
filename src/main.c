@@ -1,4 +1,5 @@
 #include <dirent.h>
+#include <unistd.h>
 #include "my.h"
 
 #define SUCCESS 0
@@ -31,6 +32,10 @@ static void my_ls(const char *path)
 
 int main(int argc, char *argv[])
 {
-    my_ls(argc > 1 ? argv[1] : ".");
+    t_options   opts;
+
+    if (parse_options(argc, argv, &opts) == -1)
+        return (2);
+    my_ls(optind < argc ? argv[optind] : ".");
     return (SUCCESS);
 }
