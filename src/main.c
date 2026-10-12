@@ -70,7 +70,10 @@ static int  process_args(int argc, char **argv, t_options *opts)
 
     if (optind >= argc)
     {
-        my_ls(".", opts);
+        if (opts->d)
+            my_putstr(1, ".\n");
+        else
+            my_ls(".", opts);
         return (SUCCESS);
     }
     files = NULL;
@@ -79,7 +82,7 @@ static int  process_args(int argc, char **argv, t_options *opts)
     i = optind;
     while (i < argc)
     {
-        if (sort_arg(argv[i], &files, &dirs) == -1)
+            if (sort_arg(argv[i], &files, opts->d ? &files : &dirs) == -1)
             status = 2;
         i++;
     }
