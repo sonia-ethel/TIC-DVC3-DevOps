@@ -26,9 +26,15 @@ static void set_option(t_options *opts, int c)
     else if (c == 't')
         opts->t = 1;
     else if (c == 'a')
+    {
         opts->a = 1;
+        opts->A = 0;
+    }
     else if (c == 'A')
+    {
         opts->A = 1;
+        opts->a = 0;
+    }
     else if (c == 'L')
         opts->L = 1;
 }
