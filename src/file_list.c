@@ -59,3 +59,20 @@ void    file_free_list(t_file *list)
     }
 }
 
+void    file_reverse_list(t_file **list)
+{
+    t_file  *prev;
+    t_file  *current;
+    t_file  *next;
+
+    prev = NULL;
+    current = *list;
+    while (current != NULL)
+    {
+        next = current->next;
+        current->next = prev;
+        prev = current;
+        current = next;
+    }
+    *list = prev;
+}
