@@ -40,5 +40,6 @@ void    print_file_size(struct stat *file_stat);
 void    print_hard_links(struct stat *file_stat);
 void    print_owner(struct stat *file_stat);
 void    print_group(struct stat *file_stat);
+void    print_date(struct stat *file_stat);
 
 #endif

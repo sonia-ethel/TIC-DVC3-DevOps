@@ -2,6 +2,8 @@
 #include <pwd.h>
 #include <grp.h>
 #include <stddef.h>
+#include <time.h>
+#include <unistd.h>
 #include "my.h"
 
 void print_permissions(struct stat *file_stat) {
@@ -47,6 +49,17 @@ void print_group(struct stat *file_stat) {
 void print_hard_links(struct stat *file_stat) {
     my_putstr(1, " "); // Espace pour séparer des permissions
     my_put_nbr(file_stat->st_nlink);
+}
+
+void print_date(struct stat *file_stat) {
+    char *time_str;
+    
+    // Convertit le timestamp en chaîne lisible
+    time_str = ctime(&file_stat->st_mtime);
+
+    if (time_str != NULL) {
+        write(1, time_str + 4, 12);
+    }
 }
 
 void print_file_size(struct stat *file_stat) {

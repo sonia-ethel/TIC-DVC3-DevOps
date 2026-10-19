@@ -1,5 +1,7 @@
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
 #include "my.h"
 
 t_file  *file_new(const char *name)
@@ -40,7 +42,7 @@ void    file_insert_sorted(t_file **list, t_file *new)
 void file_print_list(t_file *list)
 {
     // 1. Affichage de l'en-tête (AVANT la boucle)
-    my_putstr(1, "Permissions\t\t\tProprietaire\t\tGroupe\t\t\tTaille\t\t\tNom\n");
+    my_putstr(1, "Permissions\t\t\tProprietaire\t\tGroupe\t\t\tTaille\t\tDate\t\t\tNom\n");
 
 while (list != NULL) {
         struct stat file_stat;
@@ -58,7 +60,10 @@ while (list != NULL) {
             my_putstr(1, "\t\t");
             
             print_file_size(&file_stat);
-            my_putstr(1, "\t\t\t");
+            my_putstr(1, "\t\t"); // Un seul \t suffit souvent avant la date
+            
+            print_date(&file_stat);
+            my_putstr(1, "\t\t");
         }
 
         my_putstr(1, list->name);
