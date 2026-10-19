@@ -42,14 +42,18 @@ void    file_insert_sorted(t_file **list, t_file *new)
 void file_print_list(t_file *list)
 {
     // 1. Affichage de l'en-tête (AVANT la boucle)
-    my_putstr(1, "Permissions\t\t\tProprietaire\t\tGroupe\t\t\tTaille\t\tDate\t\t\tNom\n");
+    my_putstr(1, "Permissions\t\tLiens\t\tProprietaire\t\tGroupe\t\t\tTaille\t\tDate\t\t\tNom\n");
 
 while (list != NULL) {
         struct stat file_stat;
         
         if (lstat(list->name, &file_stat) != -1) {
             print_permissions(&file_stat);
-            my_putstr(1, "\t\t\t");
+            my_putstr(1, "\t\t");
+
+            //--- Affichage des liens ---
+            print_hard_links(&file_stat);
+            my_putstr(1, "\t\t");
             
             // Affichage du propriétaire
             print_owner(&file_stat);
