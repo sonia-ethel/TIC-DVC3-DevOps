@@ -28,7 +28,7 @@ int     my_strcmp(const char *s1, const char *s2);
 char    *my_strdup(const char *src);
 t_file  *file_new(const char *name);
 void    file_insert_sorted(t_file **list, t_file *new);
-void    file_print_list(t_file *list);
+void    file_print_list(t_file *list, t_options *opts);
 void    file_free_list(t_file *list);
 void    my_put_nbr(long nb);
 int     parse_options(int argc, char **argv, t_options *opts);
@@ -41,5 +41,6 @@ void    print_hard_links(struct stat *file_stat);
 void    print_owner(struct stat *file_stat);
 void    print_group(struct stat *file_stat);
 void    print_date(struct stat *file_stat);
+void    print_hard_links(struct stat *file_stat);
 
 #endif

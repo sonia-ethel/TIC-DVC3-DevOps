@@ -39,13 +39,17 @@ void    file_insert_sorted(t_file **list, t_file *new)
     current->next = new;
 }
 
-void file_print_list(t_file *list)
+void file_print_list(t_file *list, t_options *opts)
 {
-    // 1. Affichage de l'en-tête (AVANT la boucle)
-    my_putstr(1, "Permissions\t\tLiens\t\tProprietaire\t\tGroupe\t\t\tTaille\t\tDate\t\t\tNom\n");
+    // N'afficher l'en-tête que si l'option -l est activée
+    if (opts->l) {
+        my_putstr(1, "Permissions\t\tLiens\t\tProprietaire\t\tGroupe\t\t\tTaille\t\tDate\t\t\tNom\n");
+    }
 
 while (list != NULL) {
-        struct stat file_stat;
+        // N'extraire et afficher les détails que si l'option -l est activée
+        if (opts->l) {
+            struct stat file_stat;
         
         if (lstat(list->name, &file_stat) != -1) {
             print_permissions(&file_stat);
@@ -68,12 +72,26 @@ while (list != NULL) {
             
             print_date(&file_stat);
             my_putstr(1, "\t\t");
+}
         }
 
+// ... (tes conditions pour lstat et les affichages)
+
         my_putstr(1, list->name);
-        my_putstr(1, "\n");
+        
+        // Gestion de l'espacement selon l'option
+        if (opts->l) {
+            my_putstr(1, "\n"); // Si -l : on passe à la ligne
+        } else {
+            my_putstr(1, "  "); // Si normal : on sépare par deux espaces (ou un "\t")
+        }
         
         list = list->next;
+    }
+
+    // Propreté du terminal : on ajoute un saut de ligne final global pour le mode normal
+    if (!opts->l) {
+        my_putstr(1, "\n");
     }
 }
 

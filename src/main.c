@@ -37,7 +37,7 @@ static void my_ls(const char *path, t_options *opts)
         }
     }
     closedir(dir);
-    file_print_list(list);
+    file_print_list(list, opts);
     file_free_list(list);
 }
 
@@ -86,7 +86,7 @@ static int  process_args(int argc, char **argv, t_options *opts)
             status = 2;
         i++;
     }
-    file_print_list(files);
+    file_print_list(files, opts);
     print_dirs(dirs, files != NULL, (argc - optind) > 1, opts);
     file_free_list(files);
     file_free_list(dirs);
