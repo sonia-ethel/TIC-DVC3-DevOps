@@ -1,0 +1,25 @@
+#include <sys/stat.h>
+// Inclusion de votre header pour utiliser my_putstr
+#include "../include/my.h" 
+
+void print_permissions(struct stat *file_stat) {
+    // 1. Détermination du type (dossier 'd', lien 'l', ou fichier '-')
+    if (S_ISDIR(file_stat->st_mode)) my_putstr("d");
+    else if (S_ISLNK(file_stat->st_mode)) my_putstr("l");
+    else my_putstr("-");
+
+    // 2. Permissions du propriétaire (User)
+    my_putstr((file_stat->st_mode & S_IRUSR) ? "r" : "-");
+    my_putstr((file_stat->st_mode & S_IWUSR) ? "w" : "-");
+    my_putstr((file_stat->st_mode & S_IXUSR) ? "x" : "-");
+
+    // 3. Permissions du groupe (Group)
+    my_putstr((file_stat->st_mode & S_IRGRP) ? "r" : "-");
+    my_putstr((file_stat->st_mode & S_IWGRP) ? "w" : "-");
+    my_putstr((file_stat->st_mode & S_IXGRP) ? "x" : "-");
+
+    // 4. Permissions des autres (Other)
+    my_putstr((file_stat->st_mode & S_IROTH) ? "r" : "-");
+    my_putstr((file_stat->st_mode & S_IWOTH) ? "w" : "-");
+    my_putstr((file_stat->st_mode & S_IXOTH) ? "x" : "-");
+}

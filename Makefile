@@ -11,7 +11,8 @@ SRC     =       src/main.c \
                 src/my_str.c \
 				src/options.c \
 				src/args.c \
-                src/file_list.c
+                src/file_list.c \
+				src/my_ls_l.c \
 
 OBJ =  $(SRC:.c=.o)
 

@@ -2,13 +2,13 @@
 #define MY_H_
 
 #include <stddef.h>
+#include <sys/stat.h> // Ajout pour reconnaitre 'struct stat'
 
 typedef struct s_file
 {
     char            *name;
     struct s_file   *next;
-}                   t_file;
-
+}               t_file;
 
 typedef struct s_options
 {
@@ -30,7 +30,15 @@ t_file  *file_new(const char *name);
 void    file_insert_sorted(t_file **list, t_file *new);
 void    file_print_list(t_file *list);
 void    file_free_list(t_file *list);
+void    my_put_nbr(long nb);
 int     parse_options(int argc, char **argv, t_options *opts);
 int     sort_arg(const char *path, t_file **files, t_file **dirs);
+
+// Tes nouvelles fonctions pour l'option -l
+void    print_permissions(struct stat *file_stat);
+void    print_file_size(struct stat *file_stat);
+void    print_hard_links(struct stat *file_stat);
+void    print_owner(struct stat *file_stat);
+void    print_group(struct stat *file_stat);
 
 #endif

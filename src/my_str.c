@@ -1,6 +1,7 @@
 #include <unistd.h>
 #include "my.h"
 #include <stdlib.h>
+#include <unistd.h>
 
 size_t  my_strlen(const char *str)
 {
@@ -15,6 +16,21 @@ size_t  my_strlen(const char *str)
 void    my_putstr(int fd, const char *str)
 {
     write(fd, str, my_strlen(str));
+}
+
+void my_putchar(char c) {
+    write(1, &c, 1);
+}
+
+void my_put_nbr(long nb) {
+    if (nb < 0) {
+        my_putchar('-');
+        nb = -nb;
+    }
+    if (nb >= 10) {
+        my_put_nbr(nb / 10);
+    }
+    my_putchar((nb % 10) + '0');
 }
 
 int     my_strcmp(const char *s1, const char *s2)

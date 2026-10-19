@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <sys/stat.h>
 #include "my.h"
 
 t_file  *file_new(const char *name)
@@ -36,12 +37,33 @@ void    file_insert_sorted(t_file **list, t_file *new)
     current->next = new;
 }
 
-void    file_print_list(t_file *list)
+void file_print_list(t_file *list)
 {
-    while (list != NULL)
-    {
+    // 1. Affichage de l'en-tête (AVANT la boucle)
+    my_putstr(1, "Permissions\t\t\tProprietaire\t\tGroupe\t\t\tTaille\t\t\tNom\n");
+
+while (list != NULL) {
+        struct stat file_stat;
+        
+        if (lstat(list->name, &file_stat) != -1) {
+            print_permissions(&file_stat);
+            my_putstr(1, "\t\t\t");
+            
+            // Affichage du propriétaire
+            print_owner(&file_stat);
+            my_putstr(1, "\t\t"); 
+            
+            // Affichage du groupe
+            print_group(&file_stat);
+            my_putstr(1, "\t\t");
+            
+            print_file_size(&file_stat);
+            my_putstr(1, "\t\t\t");
+        }
+
         my_putstr(1, list->name);
         my_putstr(1, "\n");
+        
         list = list->next;
     }
 }
