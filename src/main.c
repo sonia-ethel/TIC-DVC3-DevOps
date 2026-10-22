@@ -102,38 +102,7 @@ static t_file   *read_dir(DIR *dir, t_options *opts)
                 file_insert_sorted(&list, new);
         }
     }
-    closedir(dir);
-    file_print_list(list, opts, path);
-
-    if (opts->R) {
-        t_file *current = list;
-        while (current != NULL) {
-            // 1. Ignorer absolument "." et ".."
-            if (my_strcmp(current->name, ".") != 0 && my_strcmp(current->name, "..") != 0) {
-                
-                char *new_path = build_path(path, current->name);
-                struct stat st;
-                
-                // 2. Vérifier si c'est un dossier
-                if (new_path != NULL && lstat(new_path, &st) != -1) {
-                    if (S_ISDIR(st.st_mode)) {
-                        my_putstr(1, "\n");
-                        my_putstr(1, new_path);
-                        my_putstr(1, ":\n");
-                        
-                        // 3. L'APPEL RÉCURSIF
-                        my_ls(new_path, opts); 
-                    }
-                }
-                if (new_path != NULL) {
-                    free(new_path); // Libérer la mémoire
-                }
-            }
-            current = current->next;
-        }
-    }
-
-    file_free_list(list);
+    return (list);
 }
 
 static void print_header(const char *path, t_ls *ls)
@@ -263,8 +232,7 @@ static int  process_args(int argc, char **argv, t_ls *ls)
             status = SERIOUS;
         i++;
     }
-    file_print_list(files, opts, ".");    
-    print_dirs(dirs, files != NULL, (argc - optind) > 1, opts);
+    status = max_status(status, print_args(&files, &dirs, ls));
     file_free_list(files);
     file_free_list(dirs);
     return (status);

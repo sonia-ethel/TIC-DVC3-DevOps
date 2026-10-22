@@ -41,103 +41,16 @@ void file_insert_sorted(t_file **list, t_file *new)
     current->next = new;
 }
 
-void file_print_list(t_file *list, t_options *opts, const char *path)
+void    file_print_list(t_file *list, const char *dir, t_options *opts)
 {
-    struct stat file_stat;
-    char *full_path;
-
-    if (opts->l) {
-        my_putstr(1, "Permissions\t\tLiens\t\tProprietaire\t\tGroupe\t\t\tTaille\t\tDate\t\t\tNom\n");
+    if (opts->l)
+    {
+        print_long_list(list, dir, NULL);
+        return ;
     }
-    
-
-    while (list != NULL) {
-        if (opts->l) {
-            full_path = build_path(path, list->name);
-            
-            if (full_path != NULL && lstat(full_path, &file_stat) != -1) {
-                print_permissions(&file_stat);
-                my_putstr(1, "\t\t");
-                
-                print_hard_links(&file_stat);
-                my_putstr(1, "\t\t");
-                
-                print_owner(&file_stat);
-                my_putstr(1, "\t\t");
-                print_group(&file_stat);
-                my_putstr(1, "\t\t");
-                
-                print_file_size(&file_stat);
-                my_putstr(1, "\t\t");
-                
-                print_date(&file_stat);
-                my_putstr(1, "\t\t");
-            }
-            
-            // 3. Ne pas oublier de libérer la mémoire !
-            if (full_path != NULL) {
-                free(full_path);
-            }
-        }
-
+    while (list != NULL)
+    {
         my_putstr(1, list->name);
-        if (opts->l) {
-            my_putstr(1, "\n");
-        } else {
-            my_putstr(1, "  ");
-        }
-
-        list = list->next;
-    }
-    
-    if (!opts->l) {
-        my_putstr(1, "\n");
-    }
-
-
-    while (list != NULL) {
-        if (opts->l) {
-            full_path = build_path(path, list->name);
-
-            if (full_path != NULL && lstat(full_path, &file_stat) != -1) {
-                print_permissions(&file_stat);
-                my_putstr(1, "\t");
-
-                print_hard_links(&file_stat);
-                my_putstr(1, "\t\t");
-
-                print_owner(&file_stat);
-                my_putstr(1, "\t\t");
-                
-                // --- Réintégration des éléments de la 2ème boucle ---
-                print_group(&file_stat);
-                my_putstr(1, "\t\t");
-                
-                print_file_size(&file_stat);
-                my_putstr(1, "\t\t");
-                
-                print_date(&file_stat);
-                my_putstr(1, "\t\t");
-            }
-
-            if (full_path != NULL) {
-                free(full_path);
-            }
-        }
-
-        // Affichage du nom et passage à la ligne/espacement
-        my_putstr(1, list->name);
-        if (opts->l) {
-            my_putstr(1, "\n");
-        } else {
-            my_putstr(1, "  ");
-        }
-
-        list = list->next;
-    }
-
-    // Propreté du terminal : on ajoute un saut de ligne final global pour le mode normal
-    if (!opts->l) {
         my_putstr(1, "\n");
         list = list->next;
     }
