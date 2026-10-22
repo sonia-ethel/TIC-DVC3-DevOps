@@ -1,93 +1,120 @@
-# Groupe de kharba_a 1078568
+# my_ls
 
+Réimplémentation de la commande `ls` en C (projet ETNA DVC3).
+Le programme se comporte comme le vrai `ls` avec l'option `-1` (une entrée par ligne) : même sortie, mêmes messages d'erreur et même code de retour.
 
+## Compilation
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+Le projet compile sous Debian 10 avec `-Wall -Wextra -Werror`.
 
 ```
-cd existing_repo
-git remote add origin https://rendu-git.etna-alternance.net/module-10455/activity-56055/group-1078568.git
-git branch -M main
-git push -uf origin main
+make          # compile et crée le binaire my_ls
+make clean    # supprime les fichiers objets
+make fclean   # supprime les objets et le binaire
+make re       # fclean puis all
 ```
 
-## Integrate with your tools
+Un `Dockerfile` (Debian 10, gcc, make, valgrind) est fourni pour retrouver l'environnement de rendu :
 
-* [Set up project integrations](https://rendu-git.etna-alternance.net/module-10455/activity-56055/group-1078568/-/settings/integrations)
+```
+docker build -t myls .
+docker run -it -v "$PWD":/myls myls bash
+```
 
-## Collaborate with your team
+## Utilisation
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```
+./my_ls [options] [fichier ou dossier ...]
+```
 
-## Test and Deploy
+Sans argument, `my_ls` liste le dossier courant. Les options sont passées séparément (`-l -a`, pas `-la`) et dans n'importe quel ordre, avant les arguments.
 
-Use the built-in continuous integration in GitLab.
+| Option | Effet |
+|---|---|
+| `-l` | Format long : droits, liens, propriétaire, groupe, taille, date |
+| `-R` | Parcours récursif des sous-dossiers |
+| `-r` | Inverse l'ordre d'affichage |
+| `-d` | Liste les dossiers eux-mêmes, pas leur contenu |
+| `-t` | Tri par date de modification (le plus récent d'abord) |
+| `-a` | Affiche tous les fichiers, y compris `.` et `..` |
+| `-A` | Affiche les fichiers cachés, sauf `.` et `..` |
+| `-L` | Suit les liens symboliques |
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Exemples :
 
-***
+```
+./my_ls -l -R
+./my_ls -l /dev/ /usr/sbin
+./my_ls -t -r ./lib
+```
 
-# Editing this README
+### Codes de retour
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+| Code | Signification |
+|---|---|
+| 0 | Succès |
+| 1 | Erreur mineure (ex. fichier illisible dans un sous-dossier) |
+| 2 | Erreur grave (argument inexistant, option invalide) |
 
-## Suggestions for a good README
+## Structure du projet
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+| Fichier | Rôle |
+|---|---|
+| `include/my.h` | Structures et prototypes partagés |
+| `src/main.c` | Point d'entrée, listage des dossiers, récursion `-R` |
+| `src/options.c` | Lecture des options avec `getopt` (`parse_options`) |
+| `src/args.c` | Sépare les arguments en fichiers et en dossiers (`sort_arg`) |
+| `src/file_list.c` | Liste chaînée : insertion triée, tri par date, inversion, `stat` |
+| `src/my_ls_l.c` | Affichage du format long (`print_long_list`) |
+| `src/my_ls_l_fields.c` | Droits, date et largeur des colonnes du format long |
+| `src/my_str.c` | Fonctions de chaînes (`my_strlen`, `my_strcmp`, `my_putstr`...) |
+| `tests/test_my_ls.sh` | Script de test : compare `my_ls` au vrai `ls -1` |
+| `Makefile` | Règles `all`, `clean`, `fclean`, `re` |
+| `Dockerfile` | Environnement Debian 10 |
 
-## Name
-Choose a self-explaining name for your project.
+Chemin d'exécution : `main` -> `parse_options` -> `process_args` (`sort_arg`) -> `my_ls` (`read_dir`, `file_load_all`, tris) -> `file_print_list`.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Les trois structures principales (dans `my.h`) :
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- `t_options` : un champ par option, valeur 0 ou 1
+- `t_file` : maillon de la liste chaînée (nom, `struct stat`, `stat_ok`, suivant)
+- `t_ls` : état partagé pendant la récursion (premier affichage, en-têtes de dossier)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Ajouter une option
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Exemple avec une option `-S` (tri par taille) :
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+1. **`include/my.h`** : ajouter `int S;` dans `t_options`, et le prototype de la nouvelle fonction (`void file_sort_by_size(t_file **list);`).
+2. **`src/options.c`** : mettre `opts->S = 0;` dans `init_options`, ajouter `else if (c == 'S') opts->S = 1;` dans `set_option`, et ajouter `S` à la chaîne de `getopt` (`"lRrdtaALS"`).
+3. **`src/file_list.c`** : écrire `file_sort_by_size`, sur le modèle de `file_sort_by_time` en comparant `st.st_size`.
+4. **`src/main.c`** : appeler la fonction dans `my_ls` et dans `print_args`, à côté du tri par date et avant l'inversion `-r`.
+5. **`file_load_all`** (dans `src/file_list.c`) : si l'option a besoin des informations de `stat`, l'ajouter à la condition (`&& !opts->S`). Sinon `stat` n'est jamais lu et l'option ne fait rien, sans aucune erreur.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Ne pas oublier d'ajouter les fichiers `.c` éventuels au `Makefile`.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Tests
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Le script `tests/test_my_ls.sh` lance `my_ls` et `ls -1` sur les mêmes arguments et compare la sortie standard, les messages d'erreur et le code de retour. Il vérifie aussi le Makefile (flags et règles), les fonctions autorisées (`nm -u`) et les fuites mémoire avec valgrind.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```
+bash tests/test_my_ls.sh        # OK / KO pour chaque test
+bash tests/test_my_ls.sh -v     # affiche aussi les différences
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Pour tester une nouvelle option, ajouter une section dans le script :
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```
+section "-S (tri par taille)"
+check -S
+check -S -r
+check -S d vide a
+check -l -S
+check -R -S
+```
 
-## License
-For open source projects, say how it is licensed.
+Penser aux combinaisons avec `-r`, `-l` et `-R`.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Contraintes du sujet
+
+- Fonctions autorisées : `opendir`, `readdir`, `closedir`, `stat`, `lstat`, `getpwuid`, `getgrgid`, `getcwd`, `ctime`, `ctime_r`, `strftime`, `localtime`, `localtime_r`, `readlink`, `getopt`, `malloc`, `free`, `errno`, `strerror`, `write`.
+- Interdit : `exec`, `system` et tout appel à un binaire externe.
