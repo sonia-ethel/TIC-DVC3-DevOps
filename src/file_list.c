@@ -77,19 +77,9 @@ while (list != NULL) {
 
         my_putstr(1, list->name);
         
-        // Gestion de l'espacement selon l'option
-        if (opts->l) {
-            my_putstr(1, "\n"); // Si -l : on passe à la ligne
-        } else {
-            my_putstr(1, "  "); // Si normal : on sépare par deux espaces (ou un "\t")
-        }
+        my_putstr(1, "\n"); // Un nom par ligne, comme ls -1
         
         list = list->next;
-    }
-
-    // Propreté du terminal : on ajoute un saut de ligne final global pour le mode normal
-    if (!opts->l) {
-        my_putstr(1, "\n");
     }
 }
 
