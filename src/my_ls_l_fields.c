@@ -73,6 +73,16 @@ void    print_mode(mode_t mode)
     my_putstr(1, str);
 }
 
+void    print_mode_unknown(mode_t mode)
+{
+    char    type[2];
+
+    type[0] = file_type(mode);
+    type[1] = '\0';
+    my_putstr(1, type);
+    my_putstr(1, "?????????");
+}
+
 void    print_date(time_t mtime, time_t now)
 {
     char    *str;

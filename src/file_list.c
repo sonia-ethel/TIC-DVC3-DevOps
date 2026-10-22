@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <errno.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -17,6 +18,7 @@ t_file  *file_new(const char *name)
         free(file);
         return (NULL);
     }
+    file->stat_ok = 0;
     file->next = NULL;
     return (file);
 }
@@ -85,28 +87,52 @@ void    file_reverse_list(t_file **list)
     *list = prev;
 }
 
-void    file_load_stat(t_file *file, const char *dir)
+static char *entry_path(const char *dir, const char *name)
+{
+    if (dir == NULL || my_strcmp(dir, ".") == 0)
+        return (my_strdup(name));
+    return (build_path(dir, name));
+}
+
+static int  file_load_stat(t_file *file, const char *dir, t_options *opts)
 {
     char    *path;
     int     ret;
 
-    ret = -1;
-    if (dir == NULL)
-        ret = lstat(file->name, &file->st);
+    path = entry_path(dir, file->name);
+    if (path == NULL)
+        return (-1);
+    if (opts->L)
+        ret = stat(path, &file->st);
     else
-    {
-        path = build_path(dir, file->name);
-        if (path != NULL)
-        {
-            ret = lstat(path, &file->st);
-            free(path);
-        }
-    }
+        ret = lstat(path, &file->st);
+    file->stat_ok = (ret != -1);
     if (ret == -1)
     {
+        print_access_error(path, errno);
+        if (lstat(path, &file->st) == -1)
+            file->st.st_mode = 0;
         file->st.st_mtim.tv_sec = 0;
         file->st.st_mtim.tv_nsec = 0;
     }
+    free(path);
+    return (ret);
+}
+
+int     file_load_all(t_file *list, const char *dir, t_options *opts)
+{
+    int     status;
+
+    status = 0;
+    if (!opts->l && !opts->t && !opts->R)
+        return (status);
+    while (list != NULL)
+    {
+        if (file_load_stat(list, dir, opts) == -1)
+            status = 1;
+        list = list->next;
+    }
+    return (status);
 }
 
 static int  file_is_newer(t_file *a, t_file *b)
@@ -133,18 +159,12 @@ static void file_insert_by_time(t_file **sorted, t_file *new)
     current->next = new;
 }
 
-void    file_sort_by_time(t_file **list, const char *dir)
+void    file_sort_by_time(t_file **list)
 {
     t_file  *sorted;
     t_file  *current;
     t_file  *next;
 
-    current = *list;
-    while (current != NULL)
-    {
-        file_load_stat(current, dir);
-        current = current->next;
-    }
     sorted = NULL;
     current = *list;
     while (current != NULL)
