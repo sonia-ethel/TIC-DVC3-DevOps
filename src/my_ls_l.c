@@ -67,11 +67,19 @@ static void init_widths(t_widths *w)
     w->minor = 0;
 }
 
-static void compute_widths(t_file *list, const char *dir, t_widths *w)
+static void compute_widths(t_file *list, t_widths *w)
 {
     while (list != NULL)
     {
-        file_load_stat(list, dir);
+        if (!list->stat_ok)
+        {
+            update_max(&w->links, 1);
+            update_max(&w->owner, 1);
+            update_max(&w->group, 1);
+            update_max(&w->size, 1);
+            list = list->next;
+            continue ;
+        }
         update_max(&w->links, nbr_len(list->st.st_nlink));
         update_max(&w->owner, id_len(owner_name(&list->st), list->st.st_uid));
         update_max(&w->group, id_len(group_name(&list->st), list->st.st_gid));
@@ -151,6 +159,24 @@ static void print_long_line(t_file *file, const char *dir, t_widths *w,
     my_putstr(1, "\n");
 }
 
+static void print_unknown_line(t_file *file, t_widths *w)
+{
+    print_mode_unknown(file->st.st_mode);
+    my_putstr(1, " ");
+    put_padding(1, w->links);
+    my_putstr(1, "? ?");
+    put_padding(1, w->owner);
+    my_putstr(1, " ?");
+    put_padding(1, w->group);
+    my_putstr(1, " ");
+    put_padding(1, w->size);
+    my_putstr(1, "? ");
+    put_padding(1, 12);
+    my_putstr(1, "? ");
+    my_putstr(1, file->name);
+    my_putstr(1, "\n");
+}
+
 static void print_total(t_file *list)
 {
     unsigned long   blocks;
@@ -158,7 +184,8 @@ static void print_total(t_file *list)
     blocks = 0;
     while (list != NULL)
     {
-        blocks += list->st.st_blocks;
+        if (list->stat_ok)
+            blocks += list->st.st_blocks;
         list = list->next;
     }
     my_putstr(1, "total ");
@@ -175,8 +202,8 @@ void    print_long_list(t_file *list, const char *dir, t_file *others)
     if (stat("/proc/self", &now) == -1)
         now.st_mtime = 0;
     init_widths(&w);
-    compute_widths(list, dir, &w);
-    compute_widths(others, dir, &w);
+    compute_widths(list, &w);
+    compute_widths(others, &w);
     if (w.major > 0)
         update_max(&w.size, w.major + 2 + w.minor);
     if (dir != NULL)
@@ -184,7 +211,10 @@ void    print_long_list(t_file *list, const char *dir, t_file *others)
     current = list;
     while (current != NULL)
     {
-        print_long_line(current, dir, &w, now.st_mtime);
+        if (current->stat_ok)
+            print_long_line(current, dir, &w, now.st_mtime);
+        else
+            print_unknown_line(current, &w);
         current = current->next;
     }
 }
