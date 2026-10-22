@@ -7,6 +7,7 @@
 typedef struct s_file
 {
     char            *name;
+    struct stat     st;
     struct s_file   *next;
 }               t_file;
 
@@ -22,6 +23,16 @@ typedef struct s_options
     int L;
 }       t_options;
 
+typedef struct s_widths
+{
+    size_t  links;
+    size_t  owner;
+    size_t  group;
+    size_t  size;
+    size_t  major;
+    size_t  minor;
+}           t_widths;
+
 size_t  my_strlen(const char *str);
 void    my_putstr(int fd, const char *str);
 int     my_strcmp(const char *s1, const char *s2);
@@ -31,6 +42,14 @@ void    file_insert_sorted(t_file **list, t_file *new);
 void    file_print_list(t_file *list, t_options *opts, const char *path);
 void    file_free_list(t_file *list);
 void    my_put_nbr(long nb);
+void    file_reverse_list(t_file **list);
+void    file_sort_by_time(t_file **list, const char *dir);
+void    file_load_stat(t_file *file, const char *dir);
+void    print_long_list(t_file *list, const char *dir, t_file *others);
+size_t  nbr_len(unsigned long nb);
+void    put_padding(size_t len, size_t width);
+void    print_mode(mode_t mode);
+void    print_date(time_t mtime, time_t now);
 int     parse_options(int argc, char **argv, t_options *opts);
 int     sort_arg(const char *path, t_file **files, t_file **dirs);
 

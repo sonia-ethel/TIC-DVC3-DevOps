@@ -1,68 +1,190 @@
 #include <sys/stat.h>
 #include <pwd.h>
 #include <grp.h>
-#include <stddef.h>
-#include <time.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include "my.h"
 
-void print_permissions(struct stat *file_stat) {
-    // 1. Détermination du type (dossier 'd', lien 'l', ou fichier '-')
-    if (S_ISDIR(file_stat->st_mode)) my_putstr(1, "d");
-    else if (S_ISLNK(file_stat->st_mode)) my_putstr(1, "l");
-    else my_putstr(1, "-");
+static const char   *owner_name(struct stat *st)
+{
+    struct passwd   *pwd;
 
-    // 2. Permissions du propriétaire (User)
-    my_putstr(1, (file_stat->st_mode & S_IRUSR) ? "r" : "-");
-    my_putstr(1, (file_stat->st_mode & S_IWUSR) ? "w" : "-");
-    my_putstr(1, (file_stat->st_mode & S_IXUSR) ? "x" : "-");
-
-    // 3. Permissions du groupe (Group)
-    my_putstr(1, (file_stat->st_mode & S_IRGRP) ? "r" : "-");
-    my_putstr(1, (file_stat->st_mode & S_IWGRP) ? "w" : "-");
-    my_putstr(1, (file_stat->st_mode & S_IXGRP) ? "x" : "-");
-
-    // 4. Permissions des autres (Other)
-    my_putstr(1, (file_stat->st_mode & S_IROTH) ? "r" : "-");
-    my_putstr(1, (file_stat->st_mode & S_IWOTH) ? "w" : "-");
-    my_putstr(1, (file_stat->st_mode & S_IXOTH) ? "x" : "-");
+    pwd = getpwuid(st->st_uid);
+    if (pwd == NULL)
+        return (NULL);
+    return (pwd->pw_name);
 }
 
-void print_owner(struct stat *file_stat) {
-    struct passwd *pwd = getpwuid(file_stat->st_uid);
-    if (pwd != NULL) {
-        my_putstr(1, pwd->pw_name);
-    } else {
-        my_put_nbr(file_stat->st_uid); // Sécurité si le nom n'est pas trouvé
+static const char   *group_name(struct stat *st)
+{
+    struct group    *grp;
+
+    grp = getgrgid(st->st_gid);
+    if (grp == NULL)
+        return (NULL);
+    return (grp->gr_name);
+}
+
+static size_t   id_len(const char *name, unsigned long id)
+{
+    if (name != NULL)
+        return (my_strlen(name));
+    return (nbr_len(id));
+}
+
+static void print_id(const char *name, unsigned long id, size_t width)
+{
+    if (name != NULL)
+        my_putstr(1, name);
+    else
+        my_put_nbr(id);
+    put_padding(id_len(name, id), width);
+}
+
+static unsigned long    dev_major(dev_t dev)
+{
+    return (((dev >> 8) & 0xfff) | ((unsigned int)(dev >> 32) & ~0xfffu));
+}
+
+static unsigned long    dev_minor(dev_t dev)
+{
+    return ((dev & 0xff) | ((unsigned int)(dev >> 12) & ~0xffu));
+}
+
+static void update_max(size_t *max, size_t len)
+{
+    if (len > *max)
+        *max = len;
+}
+
+static void init_widths(t_widths *w)
+{
+    w->links = 0;
+    w->owner = 0;
+    w->group = 0;
+    w->size = 0;
+    w->major = 0;
+    w->minor = 0;
+}
+
+static void compute_widths(t_file *list, const char *dir, t_widths *w)
+{
+    while (list != NULL)
+    {
+        file_load_stat(list, dir);
+        update_max(&w->links, nbr_len(list->st.st_nlink));
+        update_max(&w->owner, id_len(owner_name(&list->st), list->st.st_uid));
+        update_max(&w->group, id_len(group_name(&list->st), list->st.st_gid));
+        if (S_ISCHR(list->st.st_mode) || S_ISBLK(list->st.st_mode))
+        {
+            update_max(&w->major, nbr_len(dev_major(list->st.st_rdev)));
+            update_max(&w->minor, nbr_len(dev_minor(list->st.st_rdev)));
+        }
+        else
+            update_max(&w->size, nbr_len(list->st.st_size));
+        list = list->next;
     }
 }
 
-void print_group(struct stat *file_stat) {
-    struct group *grp = getgrgid(file_stat->st_gid);
-    if (grp != NULL) {
-        my_putstr(1, grp->gr_name);
-    } else {
-        my_put_nbr(file_stat->st_gid); // Sécurité si le nom n'est pas trouvé
+static void print_size(struct stat *st, t_widths *w)
+{
+    unsigned long   major;
+    unsigned long   minor;
+
+    if (S_ISCHR(st->st_mode) || S_ISBLK(st->st_mode))
+    {
+        major = dev_major(st->st_rdev);
+        minor = dev_minor(st->st_rdev);
+        put_padding(nbr_len(major) + 2 + w->minor, w->size);
+        my_put_nbr(major);
+        my_putstr(1, ", ");
+        put_padding(nbr_len(minor), w->minor);
+        my_put_nbr(minor);
+        return ;
     }
+    put_padding(nbr_len(st->st_size), w->size);
+    my_put_nbr(st->st_size);
 }
 
-void print_hard_links(struct stat *file_stat) {
-    my_putstr(1, " "); // Espace pour séparer des permissions
-    my_put_nbr(file_stat->st_nlink);
-}
+static void print_link_target(t_file *file, const char *dir)
+{
+    char    target[4096];
+    char    *path;
+    ssize_t len;
 
-void print_date(struct stat *file_stat) {
-    char *time_str;
-    
-    // Convertit le timestamp en chaîne lisible
-    time_str = ctime(&file_stat->st_mtime);
-
-    if (time_str != NULL) {
-        write(1, time_str + 4, 12);
+    if (dir == NULL)
+        len = readlink(file->name, target, sizeof(target) - 1);
+    else
+    {
+        path = build_path(dir, file->name);
+        if (path == NULL)
+            return ;
+        len = readlink(path, target, sizeof(target) - 1);
+        free(path);
     }
+    if (len == -1)
+        return ;
+    target[len] = '\0';
+    my_putstr(1, " -> ");
+    my_putstr(1, target);
 }
 
-void print_file_size(struct stat *file_stat) {
-    my_put_nbr(file_stat->st_size);
-    my_putstr(1, " "); // Un espace avant d'afficher la date et le nom
+static void print_long_line(t_file *file, const char *dir, t_widths *w,
+    time_t now)
+{
+    print_mode(file->st.st_mode);
+    my_putstr(1, " ");
+    put_padding(nbr_len(file->st.st_nlink), w->links);
+    my_put_nbr(file->st.st_nlink);
+    my_putstr(1, " ");
+    print_id(owner_name(&file->st), file->st.st_uid, w->owner);
+    my_putstr(1, " ");
+    print_id(group_name(&file->st), file->st.st_gid, w->group);
+    my_putstr(1, " ");
+    print_size(&file->st, w);
+    my_putstr(1, " ");
+    print_date(file->st.st_mtime, now);
+    my_putstr(1, " ");
+    my_putstr(1, file->name);
+    if (S_ISLNK(file->st.st_mode))
+        print_link_target(file, dir);
+    my_putstr(1, "\n");
+}
+
+static void print_total(t_file *list)
+{
+    unsigned long   blocks;
+
+    blocks = 0;
+    while (list != NULL)
+    {
+        blocks += list->st.st_blocks;
+        list = list->next;
+    }
+    my_putstr(1, "total ");
+    my_put_nbr((blocks + 1) / 2);
+    my_putstr(1, "\n");
+}
+
+void    print_long_list(t_file *list, const char *dir, t_file *others)
+{
+    t_file      *current;
+    t_widths    w;
+    struct stat now;
+
+    if (stat("/proc/self", &now) == -1)
+        now.st_mtime = 0;
+    init_widths(&w);
+    compute_widths(list, dir, &w);
+    compute_widths(others, dir, &w);
+    if (w.major > 0)
+        update_max(&w.size, w.major + 2 + w.minor);
+    if (dir != NULL)
+        print_total(list);
+    current = list;
+    while (current != NULL)
+    {
+        print_long_line(current, dir, &w, now.st_mtime);
+        current = current->next;
+    }
 }

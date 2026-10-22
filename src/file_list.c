@@ -137,6 +137,7 @@ void file_print_list(t_file *list, t_options *opts, const char *path)
     // Propreté du terminal : on ajoute un saut de ligne final global pour le mode normal
     if (!opts->l) {
         my_putstr(1, "\n");
+        list = list->next;
     }
 }
 
@@ -153,3 +154,91 @@ void file_free_list(t_file *list)
     }
 }
 
+void    file_reverse_list(t_file **list)
+{
+    t_file  *prev;
+    t_file  *current;
+    t_file  *next;
+
+    prev = NULL;
+    current = *list;
+    while (current != NULL)
+    {
+        next = current->next;
+        current->next = prev;
+        prev = current;
+        current = next;
+    }
+    *list = prev;
+}
+
+void    file_load_stat(t_file *file, const char *dir)
+{
+    char    *path;
+    int     ret;
+
+    ret = -1;
+    if (dir == NULL)
+        ret = lstat(file->name, &file->st);
+    else
+    {
+        path = build_path(dir, file->name);
+        if (path != NULL)
+        {
+            ret = lstat(path, &file->st);
+            free(path);
+        }
+    }
+    if (ret == -1)
+    {
+        file->st.st_mtim.tv_sec = 0;
+        file->st.st_mtim.tv_nsec = 0;
+    }
+}
+
+static int  file_is_newer(t_file *a, t_file *b)
+{
+    if (a->st.st_mtim.tv_sec != b->st.st_mtim.tv_sec)
+        return (a->st.st_mtim.tv_sec > b->st.st_mtim.tv_sec);
+    return (a->st.st_mtim.tv_nsec > b->st.st_mtim.tv_nsec);
+}
+
+static void file_insert_by_time(t_file **sorted, t_file *new)
+{
+    t_file  *current;
+
+    if (*sorted == NULL || file_is_newer(new, *sorted))
+    {
+        new->next = *sorted;
+        *sorted = new;
+        return ;
+    }
+    current = *sorted;
+    while (current->next != NULL && !file_is_newer(new, current->next))
+        current = current->next;
+    new->next = current->next;
+    current->next = new;
+}
+
+void    file_sort_by_time(t_file **list, const char *dir)
+{
+    t_file  *sorted;
+    t_file  *current;
+    t_file  *next;
+
+    current = *list;
+    while (current != NULL)
+    {
+        file_load_stat(current, dir);
+        current = current->next;
+    }
+    sorted = NULL;
+    current = *list;
+    while (current != NULL)
+    {
+        next = current->next;
+        file_insert_by_time(&sorted, current);
+        current = next;
+    }
+    *list = sorted;
+}

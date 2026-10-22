@@ -81,7 +81,7 @@ static void print_dirs(t_file *dirs, int has_files, int multiple,
     {
         if (current != dirs || has_files)
             my_putstr(1, "\n");
-        if (multiple)
+        if (multiple || opts->R)
         {
             my_putstr(1, current->name);
             my_putstr(1, ":\n");
@@ -101,9 +101,17 @@ static int  process_args(int argc, char **argv, t_options *opts)
     if (optind >= argc)
     {
         if (opts->d)
-            my_putstr(1, ".\n");
+        {
+            files = file_new(".");
+            file_print_list(files, NULL, opts);
+            file_free_list(files);
+        }
         else
+        {
+            if (opts->R)
+                my_putstr(1, ".:\n");
             my_ls(".", opts);
+        }
         return (SUCCESS);
     }
     files = NULL;

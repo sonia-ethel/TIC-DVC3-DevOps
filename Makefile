@@ -13,6 +13,7 @@ SRC     =       src/main.c \
 				src/args.c \
                 src/file_list.c \
 				src/my_ls_l.c \
+				src/my_ls_l_fields.c \
 
 OBJ =  $(SRC:.c=.o)
 
