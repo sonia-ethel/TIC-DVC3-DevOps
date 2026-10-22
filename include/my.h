@@ -7,6 +7,7 @@
 typedef struct s_file
 {
     char            *name;
+    struct stat     st;
     struct s_file   *next;
 }               t_file;
 
@@ -32,6 +33,7 @@ void    file_print_list(t_file *list, t_options *opts);
 void    file_free_list(t_file *list);
 void    my_put_nbr(long nb);
 void    file_reverse_list(t_file **list);
+void    file_sort_by_time(t_file **list, const char *dir);
 int     parse_options(int argc, char **argv, t_options *opts);
 int     sort_arg(const char *path, t_file **files, t_file **dirs);
 
