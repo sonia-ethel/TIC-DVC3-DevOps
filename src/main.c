@@ -42,7 +42,7 @@ static void my_ls(const char *path, t_options *opts)
         file_sort_by_time(&list, path);
     if (opts->r)
         file_reverse_list(&list);
-    file_print_list(list, opts);
+    file_print_list(list, path, opts);
 
     if (opts->R) {
         t_file *current = list;
@@ -105,7 +105,11 @@ static int  process_args(int argc, char **argv, t_options *opts)
     if (optind >= argc)
     {
         if (opts->d)
-            my_putstr(1, ".\n");
+        {
+            files = file_new(".");
+            file_print_list(files, NULL, opts);
+            file_free_list(files);
+        }
         else
         {
             if (opts->R)
@@ -134,7 +138,10 @@ static int  process_args(int argc, char **argv, t_options *opts)
         file_reverse_list(&files);
         file_reverse_list(&dirs);
     }
-    file_print_list(files, opts);
+    if (opts->l)
+        print_long_list(files, NULL, dirs);
+    else
+        file_print_list(files, NULL, opts);
     print_dirs(dirs, files != NULL, (argc - optind) > 1, opts);
     file_free_list(files);
     file_free_list(dirs);

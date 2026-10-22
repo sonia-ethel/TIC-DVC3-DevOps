@@ -39,46 +39,17 @@ void file_insert_sorted(t_file **list, t_file *new)
     current->next = new;
 }
 
-void file_print_list(t_file *list, t_options *opts)
+void    file_print_list(t_file *list, const char *dir, t_options *opts)
 {
-    // N'afficher l'en-tête que si l'option -l est activée
-    if (opts->l) {
-        my_putstr(1, "Permissions\t\tLiens\t\tProprietaire\t\tGroupe\t\t\tTaille\t\tDate\t\t\tNom\n");
+    if (opts->l)
+    {
+        print_long_list(list, dir, NULL);
+        return ;
     }
-
-while (list != NULL) {
-        // N'extraire et afficher les détails que si l'option -l est activée
-        if (opts->l) {
-            struct stat file_stat;
-        
-        if (lstat(list->name, &file_stat) != -1) {
-            print_permissions(&file_stat);
-            my_putstr(1, "\t\t");
-
-            //--- Affichage des liens ---
-            print_hard_links(&file_stat);
-            my_putstr(1, "\t\t");
-            
-            // Affichage du propriétaire
-            print_owner(&file_stat);
-            my_putstr(1, "\t\t"); 
-            
-            // Affichage du groupe
-            print_group(&file_stat);
-            my_putstr(1, "\t\t");
-            
-            print_file_size(&file_stat);
-            my_putstr(1, "\t\t"); // Un seul \t suffit souvent avant la date
-            
-            print_date(&file_stat);
-            my_putstr(1, "\t\t");
-}
-        }
-
+    while (list != NULL)
+    {
         my_putstr(1, list->name);
-        
-        my_putstr(1, "\n"); // Un nom par ligne, comme ls -1
-        
+        my_putstr(1, "\n");
         list = list->next;
     }
 }
@@ -114,7 +85,7 @@ void    file_reverse_list(t_file **list)
     *list = prev;
 }
 
-static void file_load_stat(t_file *file, const char *dir)
+void    file_load_stat(t_file *file, const char *dir)
 {
     char    *path;
     int     ret;
