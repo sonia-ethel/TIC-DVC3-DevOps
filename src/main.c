@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <dirent.h>
 #include <unistd.h>
 #include "my.h"
@@ -38,6 +39,35 @@ static void my_ls(const char *path, t_options *opts)
     }
     closedir(dir);
     file_print_list(list, opts);
+
+    if (opts->R) {
+        t_file *current = list;
+        while (current != NULL) {
+            // 1. Ignorer absolument "." et ".."
+            if (my_strcmp(current->name, ".") != 0 && my_strcmp(current->name, "..") != 0) {
+                
+                char *new_path = build_path(path, current->name);
+                struct stat st;
+                
+                // 2. Vérifier si c'est un dossier
+                if (new_path != NULL && lstat(new_path, &st) != -1) {
+                    if (S_ISDIR(st.st_mode)) {
+                        my_putstr(1, "\n");
+                        my_putstr(1, new_path);
+                        my_putstr(1, ":\n");
+                        
+                        // 3. L'APPEL RÉCURSIF
+                        my_ls(new_path, opts); 
+                    }
+                }
+                if (new_path != NULL) {
+                    free(new_path); // Libérer la mémoire
+                }
+            }
+            current = current->next;
+        }
+    }
+
     file_free_list(list);
 }
 

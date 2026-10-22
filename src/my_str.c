@@ -60,3 +60,35 @@ char    *my_strdup(const char *src)
     copy[i] = '\0';
     return (copy);
 }
+
+char *build_path(const char *dir, const char *name)
+{
+    int len_dir = my_strlen(dir);
+    int len_name = my_strlen(name);
+    // +2 pour le '/' au milieu et le '\0' à la fin
+    char *new_path = malloc(len_dir + len_name + 2); 
+    
+    if (new_path == NULL)
+        return (NULL);
+
+    int i = 0;
+    while (dir[i] != '\0') {
+        new_path[i] = dir[i];
+        i++;
+    }
+    
+    // Éviter de doubler le slash si le chemin de base est juste "/"
+    if (dir[i - 1] != '/') {
+        new_path[i] = '/';
+        i++;
+    }
+    
+    int j = 0;
+    while (name[j] != '\0') {
+        new_path[i + j] = name[j];
+        j++;
+    }
+    new_path[i + j] = '\0';
+    
+    return (new_path);
+}

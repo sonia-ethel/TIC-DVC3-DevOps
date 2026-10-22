@@ -42,5 +42,6 @@ void    print_owner(struct stat *file_stat);
 void    print_group(struct stat *file_stat);
 void    print_date(struct stat *file_stat);
 void    print_hard_links(struct stat *file_stat);
+char    *build_path(const char *dir, const char *name);
 
 #endif

@@ -21,7 +21,7 @@ t_file  *file_new(const char *name)
     return (file);
 }
 
-void    file_insert_sorted(t_file **list, t_file *new)
+void file_insert_sorted(t_file **list, t_file *new)
 {
     t_file  *current;
 
@@ -75,8 +75,6 @@ while (list != NULL) {
 }
         }
 
-// ... (tes conditions pour lstat et les affichages)
-
         my_putstr(1, list->name);
         
         // Gestion de l'espacement selon l'option
@@ -95,16 +93,16 @@ while (list != NULL) {
     }
 }
 
-void    file_free_list(t_file *list)
+void file_free_list(t_file *list)
 {
-    t_file  *next;
+    t_file *next;
 
     while (list != NULL)
     {
-        next = list->next;
-        free(list->name);
-        free(list);
-        list = next;
+        next = list->next;    // 1. On sauvegarde d'abord le pointeur suivant en mémoire sûre
+        free(list->name);     // 2. On libère le nom
+        free(list);           // 3. On libère le nœud actuel
+        list = next;          // 4. On passe au suivant en toute sécurité
     }
 }
 
