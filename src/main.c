@@ -38,6 +38,8 @@ static void my_ls(const char *path, t_options *opts)
         }
     }
     closedir(dir);
+    if (opts->r)
+        file_reverse_list(&list);
     file_print_list(list, opts);
 
     if (opts->R) {
@@ -115,6 +117,11 @@ static int  process_args(int argc, char **argv, t_options *opts)
             if (sort_arg(argv[i], &files, opts->d ? &files : &dirs) == -1)
             status = 2;
         i++;
+    }
+    if (opts->r)
+    {
+        file_reverse_list(&files);
+        file_reverse_list(&dirs);
     }
     file_print_list(files, opts);
     print_dirs(dirs, files != NULL, (argc - optind) > 1, opts);

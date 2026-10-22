@@ -31,6 +31,7 @@ void    file_insert_sorted(t_file **list, t_file *new);
 void    file_print_list(t_file *list, t_options *opts);
 void    file_free_list(t_file *list);
 void    my_put_nbr(long nb);
+void    file_reverse_list(t_file **list);
 int     parse_options(int argc, char **argv, t_options *opts);
 int     sort_arg(const char *path, t_file **files, t_file **dirs);
 
