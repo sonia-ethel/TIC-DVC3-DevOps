@@ -118,3 +118,7 @@ Penser aux combinaisons avec `-r`, `-l` et `-R`.
 
 - Fonctions autorisées : `opendir`, `readdir`, `closedir`, `stat`, `lstat`, `getpwuid`, `getgrgid`, `getcwd`, `ctime`, `ctime_r`, `strftime`, `localtime`, `localtime_r`, `readlink`, `getopt`, `malloc`, `free`, `errno`, `strerror`, `write`.
 - Interdit : `exec`, `system` et tout appel à un binaire externe.
+
+## 🔗 Perspective Embarqué & Robotique
+
+Ce projet est volontairement bas niveau : pas de framework, pas de ramasse-miettes, juste du C et les appels système de base (`opendir`, `stat`, `getopt`...). C'est exactement le terrain de l'embarqué et de la robotique : la plupart des systèmes temps réel et des microcontrôleurs qui pilotent des capteurs ou des moteurs tournent en C (ou C++), avec une gestion manuelle et rigoureuse de la mémoire — ce que ce projet m'a fait pratiquer directement (les tests avec `valgrind` traquent justement les fuites mémoire, un risque critique sur un système embarqué qui tourne en continu, sans jamais redémarrer). Comprendre comment un programme lit le système de fichiers et les métadonnées (droits, dates, liens) sans bibliothèque haut niveau est aussi une base utile pour écrire des outils de diagnostic ou des pilotes simples sur une carte embarquée ou un robot.
